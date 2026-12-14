@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "kaifvisual",
+  "version": "${version}",
+  "name": "KaifVisual",
+  "description": "A customizable Fabric client interface for Minecraft 1.21.4.",
+  "authors": ["KaifVisual contributors"],
+  "environment": "client",
+  "entrypoints": {
+    "client": ["ru.kaifvisual.KaifVisualClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.14",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
