@@ -11,6 +11,7 @@ import ru.kaifvisual.module.impl.TriggerBotModule;
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
     private ModuleManager() { }
+
     public static void init() {
         if (!MODULES.isEmpty()) return;
         MODULES.add(new HitColorModule());
@@ -18,5 +19,14 @@ public final class ModuleManager {
         MODULES.add(new AuraModule());
         MODULES.add(new AimAssistModule());
     }
-    public static List<Module> all() { return Collections.unmodifiableList(MODULES); }
+
+    public static void tick() {
+        for (Module module : MODULES) {
+            if (module.isEnabled()) module.onTick();
+        }
+    }
+
+    public static List<Module> all() {
+        return Collections.unmodifiableList(MODULES);
+    }
 }
