@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 import ru.kaifvisual.config.ClientConfig;
@@ -42,6 +43,29 @@ public final class KaifVisualClient implements ClientModInitializer {
             handleToggle(toggleColdown, AimAssistModule.class);
             ModuleManager.tick();
         });
+    }
+
+
+    public static boolean rebind(Module module, int keyCode, int scanCode) {
+        KeyBinding binding = bindingFor(module);
+        if (binding == null) return false;
+        binding.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+        KeyBinding.updateKeysByCode();
+        MinecraftClient.getInstance().options.write();
+        return true;
+    }
+
+    public static String boundKeyName(Module module) {
+        KeyBinding binding = bindingFor(module);
+        return binding == null ? "UNBOUND" : binding.getBoundKeyLocalizedText().getString();
+    }
+
+    private static KeyBinding bindingFor(Module module) {
+        if (module instanceof AuraModule) return toggleHud;
+        if (module instanceof TriggerBotModule) return toggleAmbient;
+        if (module instanceof HitColorModule) return toggleHitColor;
+        if (module instanceof AimAssistModule) return toggleColdown;
+        return null;
     }
 
     private static KeyBinding register(String translationKey, int defaultKey) {
