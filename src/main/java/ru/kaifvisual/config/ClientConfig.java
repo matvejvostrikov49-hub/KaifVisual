@@ -11,6 +11,8 @@ import net.minecraft.client.MinecraftClient;
 import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
+import ru.kaifvisual.module.impl.AuraModule;
+import ru.kaifvisual.module.impl.HitColorModule;
 
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -28,6 +30,10 @@ public final class ClientConfig {
             JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             TriggerBotModule trigger = ModuleManager.get(TriggerBotModule.class);
+            loadEnabled(root, "hud", AuraModule.class);
+            loadEnabled(root, "ambient", TriggerBotModule.class);
+            loadEnabled(root, "hitColor", HitColorModule.class);
+            loadEnabled(root, "coldown", AimAssistModule.class);
             if (aim != null && root.has("aimAssist")) {
                 JsonObject a = root.getAsJsonObject("aimAssist");
                 if (a.has("range")) aim.setRange(a.get("range").getAsDouble());
@@ -46,11 +52,25 @@ public final class ClientConfig {
         }
     }
 
+    private static void loadEnabled(JsonObject root, String key, Class<? extends ru.kaifvisual.module.Module> type) {
+        ru.kaifvisual.module.Module module = ModuleManager.get(type);
+        if (module != null && root.has(key)) module.setEnabled(root.get(key).getAsBoolean());
+    }
+
+    private static void saveEnabled(JsonObject root, String key, Class<? extends ru.kaifvisual.module.Module> type) {
+        ru.kaifvisual.module.Module module = ModuleManager.get(type);
+        if (module != null) root.addProperty(key, module.isEnabled());
+    }
+
     public static void save() {
         AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
         TriggerBotModule trigger = ModuleManager.get(TriggerBotModule.class);
         if (aim == null || trigger == null) return;
         JsonObject root = new JsonObject();
+        saveEnabled(root, "hud", AuraModule.class);
+        saveEnabled(root, "ambient", TriggerBotModule.class);
+        saveEnabled(root, "hitColor", HitColorModule.class);
+        saveEnabled(root, "coldown", AimAssistModule.class);
         JsonObject a = new JsonObject();
         a.addProperty("range", aim.getRange());
         a.addProperty("maxAngle", aim.getMaxAngle());
