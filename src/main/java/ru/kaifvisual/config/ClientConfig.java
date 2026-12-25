@@ -19,8 +19,7 @@ public final class ClientConfig {
     private ClientConfig() { }
 
     private static Path configPath() {
-        return MinecraftClient.getInstance().runDirectory.toPath()
-                .resolve("config").resolve("kaifvisual.json");
+        return MinecraftClient.getInstance().runDirectory.toPath().resolve("config").resolve("kaifvisual.json");
     }
 
     public static void load() {
@@ -39,6 +38,7 @@ public final class ClientConfig {
                 if (a.has("range")) aim.setRange(a.get("range").getAsDouble());
                 if (a.has("maxAngle")) aim.setMaxAngle(a.get("maxAngle").getAsFloat());
                 if (a.has("smoothing")) aim.setSmoothing(a.get("smoothing").getAsFloat());
+                if (a.has("maxTurnSpeed")) aim.setMaxTurnSpeed(a.get("maxTurnSpeed").getAsFloat());
             }
             if (trigger != null && root.has("triggerBot")) {
                 JsonObject t = root.getAsJsonObject("triggerBot");
@@ -46,6 +46,7 @@ public final class ClientConfig {
                 if (t.has("respectCooldown")) trigger.setRespectCooldown(t.get("respectCooldown").getAsBoolean());
                 if (t.has("minimumCooldown")) trigger.setMinimumCooldown(t.get("minimumCooldown").getAsFloat());
                 if (t.has("hitDelayTicks")) trigger.setHitDelayTicks(t.get("hitDelayTicks").getAsInt());
+                if (t.has("attackIntervalMs")) trigger.setAttackIntervalMs(t.get("attackIntervalMs").getAsInt());
             }
         } catch (Exception exception) {
             System.err.println("[KaifVisual] Could not load config: " + exception.getMessage());
@@ -75,12 +76,14 @@ public final class ClientConfig {
         a.addProperty("range", aim.getRange());
         a.addProperty("maxAngle", aim.getMaxAngle());
         a.addProperty("smoothing", aim.getSmoothing());
+        a.addProperty("maxTurnSpeed", aim.getMaxTurnSpeed());
         root.add("aimAssist", a);
         JsonObject t = new JsonObject();
         t.addProperty("playersOnly", trigger.isPlayersOnly());
         t.addProperty("respectCooldown", trigger.isRespectCooldown());
         t.addProperty("minimumCooldown", trigger.getMinimumCooldown());
         t.addProperty("hitDelayTicks", trigger.getHitDelayTicks());
+        t.addProperty("attackIntervalMs", trigger.getAttackIntervalMs());
         root.add("triggerBot", t);
         try {
             Path path = configPath();
