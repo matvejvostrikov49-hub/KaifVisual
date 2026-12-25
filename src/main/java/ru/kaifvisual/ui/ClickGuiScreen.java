@@ -1,6 +1,8 @@
 package ru.kaifvisual.ui;
 
 import net.minecraft.client.gui.DrawContext;
+import org.lwjgl.glfw.GLFW;
+import ru.kaifvisual.KaifVisualClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import ru.kaifvisual.config.ClientConfig;
@@ -14,6 +16,7 @@ public final class ClickGuiScreen extends Screen {
     private static final int ROW = 0xFF292D38, ROW_ON = 0xFF354B43;
     private static final int TEXT = 0xFFF1F2F5, MUTED = 0xFF9BA3B4;
     private Module settingsModule;
+    private Module waitingForKey;
     private int draggingSlider = -1;
 
     public ClickGuiScreen() { super(Text.literal("KaifVisual")); }
@@ -39,14 +42,19 @@ public final class ClickGuiScreen extends Screen {
             context.drawText(textRenderer, module.name(), x + 17, rowY + 12, TEXT, false);
             context.drawText(textRenderer, module.isEnabled() ? "ON" : "OFF",
                     x + w - 63, rowY + 12, module.isEnabled() ? 0xFF7DE0A6 : MUTED, false);
+            String keyLabel = waitingForKey == module ? "PRESS KEY..." : KaifVisualClient.boundKeyName(module);
+            context.drawText(textRenderer, keyLabel, x + w - 126, rowY + 12,
+                    waitingForKey == module ? 0xFFFFD479 : MUTED, false);
             if (hasSettings(module)) {
                 context.fill(x + w - 48, rowY + 5, x + w - 12, rowY + 29, HEADER);
                 context.drawText(textRenderer, "SET", x + w - 43, rowY + 13, TEXT, false);
             }
             rowY += 42;
         }
-        context.drawText(textRenderer, "Click module to toggle | SET to configure",
-                x + 12, y + h - 16, MUTED, false);
+        String hint = waitingForKey == null
+                ? "LMB: toggle | SET: settings | MMB: bind key"
+                : "Press a key to bind | ESC: cancel";
+        context.drawText(textRenderer, hint, x + 12, y + h - 16, MUTED, false);
     }
 
     private boolean hasSettings(Module module) {
@@ -105,6 +113,18 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 2 && settingsModule == null) {
+            int x = width / 2 - 135, firstY = height / 2 - 112 + 38, row = 0;
+            for (Module module : ModuleManager.all()) {
+                int top = firstY + row * 42;
+                if (mouseX >= x + 8 && mouseX <= x + 262 && mouseY >= top && mouseY <= top + 34) {
+                    waitingForKey = module;
+                    return true;
+                }
+                row++;
+            }
+            return true;
+        }
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         if (settingsModule == null) {
             int x = width / 2 - 135, firstY = height / 2 - 112 + 38, row = 0;
@@ -157,6 +177,22 @@ public final class ClickGuiScreen extends Screen {
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (waitingForKey != null) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                waitingForKey = null;
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_UNKNOWN) return true;
+            KaifVisualClient.rebind(waitingForKey, keyCode, scanCode);
+            waitingForKey = null;
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     private void updateSlider(double mouseX) {
