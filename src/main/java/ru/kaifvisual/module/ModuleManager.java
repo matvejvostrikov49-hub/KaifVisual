@@ -26,6 +26,13 @@ public final class ModuleManager {
         }
     }
 
+    public static <T extends Module> T get(Class<T> type) {
+        for (Module module : MODULES) {
+            if (type.isInstance(module)) return type.cast(module);
+        }
+        return null;
+    }
+
     public static List<Module> all() {
         return Collections.unmodifiableList(MODULES);
     }
