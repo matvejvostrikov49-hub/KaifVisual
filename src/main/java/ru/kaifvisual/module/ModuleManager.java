@@ -3,6 +3,7 @@ package ru.kaifvisual.module;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import ru.kaifvisual.config.ClientConfig;
 import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.AuraModule;
 import ru.kaifvisual.module.impl.HitColorModule;
@@ -18,6 +19,7 @@ public final class ModuleManager {
         MODULES.add(new TriggerBotModule());
         MODULES.add(new AuraModule());
         MODULES.add(new AimAssistModule());
+        ClientConfig.load();
     }
 
     public static void tick() {
