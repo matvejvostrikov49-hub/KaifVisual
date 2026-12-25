@@ -10,7 +10,6 @@ import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.ui.ClickGuiScreen;
 
 public final class KaifVisualClient implements ClientModInitializer {
-    public static final String MOD_ID = "kaifvisual";
     private static KeyBinding openGui;
 
     @Override
@@ -24,6 +23,7 @@ public final class KaifVisualClient implements ClientModInitializer {
             while (openGui.wasPressed()) {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
+            ModuleManager.tick();
         });
     }
 }
