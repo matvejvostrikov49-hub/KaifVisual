@@ -140,7 +140,7 @@ public final class ClickGuiScreen extends Screen {
                     }
                 }
             }
-            int sliderCount = settingsModule instanceof AimAssistModule ? 3 : 2;
+            int sliderCount = settingsModule instanceof AimAssistModule ? 3 : 0;
             for (int i = 0; i < sliderCount; i++) {
                 int top = y + 60 + i * 39;
                 if (mouseX >= x + 12 && mouseX <= x + 285 && mouseY >= top - 4 && mouseY <= top + 12) {
