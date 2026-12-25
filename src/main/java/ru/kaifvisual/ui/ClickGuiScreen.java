@@ -151,7 +151,7 @@ public final class ClickGuiScreen extends Screen {
             }
             if (settingsModule instanceof TriggerBotModule && mouseY >= y + 60 + 2 * 39 - 4
                     && mouseY <= y + 60 + 3 * 39 + 12) {
-                draggingSlider = 2 + Math.max(0, Math.min(1, (int) ((mouseY - (y + 60 + 2 * 39)) / 39));
+                draggingSlider = 2 + Math.max(0, Math.min(1, (int) ((mouseY - (y + 60 + 2 * 39)) / 39)));
                 updateSlider(mouseX);
                 return true;
             }
