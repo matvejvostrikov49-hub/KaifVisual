@@ -3,10 +3,13 @@ package ru.kaifvisual;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 import ru.kaifvisual.config.ClientConfig;
 import ru.kaifvisual.module.Module;
@@ -16,6 +19,9 @@ import ru.kaifvisual.module.impl.AuraModule;
 import ru.kaifvisual.module.impl.HitColorModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
 import ru.kaifvisual.ui.ClickGuiScreen;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public final class KaifVisualClient implements ClientModInitializer {
     private static KeyBinding openGui;
@@ -45,12 +51,39 @@ public final class KaifVisualClient implements ClientModInitializer {
             ModuleManager.tick();
         });
 
+        HudRenderCallback.EVENT.register((drawContext, tickCounter) -> renderEnabledModules(drawContext));
+
         WorldRenderEvents.START.register(context -> {
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             if (aim != null && aim.isEnabled()) aim.onRenderFrame();
         });
     }
 
+    private static void renderEnabledModules(DrawContext context) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || client.world == null) return;
+
+        List<String> enabled = new ArrayList<>();
+        for (Module module : ModuleManager.all()) {
+            if (module.isEnabled()) enabled.add(module.name());
+        }
+        if (enabled.isEmpty()) return;
+
+        int screenWidth = client.getWindow().getScaledWidth();
+        int y = 8;
+        int lineHeight = client.textRenderer.fontHeight + 4;
+
+        for (String name : enabled) {
+            Text label = Text.literal(name);
+            int textWidth = client.textRenderer.getWidth(label);
+            int right = screenWidth - 8;
+            int left = right - textWidth - 12;
+            context.fill(left, y, right, y + lineHeight, 0xA010131A);
+            context.fill(left, y, left + 2, y + lineHeight, 0xFF55D98A);
+            context.drawTextWithShadow(client.textRenderer, label, left + 7, y + 2, 0xFFFFFFFF);
+            y += lineHeight + 2;
+        }
+    }
 
     public static boolean rebind(Module module, int keyCode, int scanCode) {
         KeyBinding binding = bindingFor(module);
