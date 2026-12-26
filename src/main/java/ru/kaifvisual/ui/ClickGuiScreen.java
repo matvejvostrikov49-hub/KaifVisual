@@ -72,10 +72,10 @@ public final class ClickGuiScreen extends Screen {
                     String.format(java.util.Locale.ROOT, "%.1f blocks", aim.getRange()));
             drawSlider(context, x, y, 1, "FOV / detection angle", aim.getMaxAngle(), 5, 180,
                     String.format(java.util.Locale.ROOT, "%.0f deg", aim.getMaxAngle()));
-            drawSlider(context, x, y, 2, "Smoothness", aim.getSmoothing(), 0.01, 0.25,
-                    String.format(java.util.Locale.ROOT, "%.3f", aim.getSmoothing()));
-            drawSlider(context, x, y, 3, "Max turn speed", aim.getMaxTurnSpeed(), 0.5, 12,
-                    String.format(java.util.Locale.ROOT, "%.1f deg/tick", aim.getMaxTurnSpeed()));
+            drawSlider(context, x, y, 2, "Tracking response", aim.getSmoothing(), 1.0, 24.0,
+                    String.format(java.util.Locale.ROOT, "%.1f /s", aim.getSmoothing()));
+            drawSlider(context, x, y, 3, "Max turn speed", aim.getMaxTurnSpeed(), 30.0, 720.0,
+                    String.format(java.util.Locale.ROOT, "%.0f deg/s", aim.getMaxTurnSpeed()));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             drawToggle(context, x, y, 0, "Players only", trigger.isPlayersOnly());
             drawToggle(context, x, y, 1, "Respect attack cooldown", trigger.isRespectCooldown());
@@ -184,8 +184,8 @@ public final class ClickGuiScreen extends Screen {
         if (settingsModule instanceof AimAssistModule aim) {
             if (draggingSlider == 0) aim.setRange(1.0 + fraction * 7.0);
             if (draggingSlider == 1) aim.setMaxAngle((float) (5.0 + fraction * 175.0));
-            if (draggingSlider == 2) aim.setSmoothing((float) (0.01 + fraction * 0.24));
-            if (draggingSlider == 3) aim.setMaxTurnSpeed((float) (0.5 + fraction * 11.5));
+            if (draggingSlider == 2) aim.setSmoothing((float) (1.0 + fraction * 23.0));
+            if (draggingSlider == 3) aim.setMaxTurnSpeed((float) (30.0 + fraction * 690.0));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             if (draggingSlider == 0) trigger.setAttackIntervalMs((int) Math.round(50 + fraction * 950));
             if (draggingSlider == 1) trigger.setMinimumCooldown((float) (0.1 + fraction * 0.9));
