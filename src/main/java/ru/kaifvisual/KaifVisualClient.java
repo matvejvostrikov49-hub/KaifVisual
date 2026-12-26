@@ -2,6 +2,7 @@ package ru.kaifvisual;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.MinecraftClient;
@@ -42,6 +43,11 @@ public final class KaifVisualClient implements ClientModInitializer {
             handleToggle(toggleHitColor, HitColorModule.class);
             handleToggle(toggleColdown, AimAssistModule.class);
             ModuleManager.tick();
+        });
+
+        WorldRenderEvents.START.register(context -> {
+            AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
+            if (aim != null && aim.isEnabled()) aim.onRenderFrame();
         });
     }
 
