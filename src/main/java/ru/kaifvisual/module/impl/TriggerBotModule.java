@@ -15,6 +15,7 @@ public final class TriggerBotModule extends Module {
     private int attackIntervalMs = 250;
     private long lastAttackNanos = 0L;
     private int delayCounter = 0;
+    private boolean wasTargeting = false;
 
     public TriggerBotModule() {
         super("Ambient", "Trigger Bot with configurable target and attack interval.");
@@ -31,8 +32,16 @@ public final class TriggerBotModule extends Module {
     public int getAttackIntervalMs() { return attackIntervalMs; }
     public void setAttackIntervalMs(int value) { attackIntervalMs = Math.max(50, Math.min(1000, value)); }
 
+    private void resetTargetState() {
+        wasTargeting = false;
+        delayCounter = 0;
+        lastAttackNanos = 0L;
+    }
+
     @Override
-    protected void onDisable() { delayCounter = 0; lastAttackNanos = 0L; }
+    protected void onDisable() {
+        resetTargetState();
+    }
 
     @Override
     public void onTick() {
@@ -40,7 +49,7 @@ public final class TriggerBotModule extends Module {
         if (client.player == null || client.world == null || client.interactionManager == null
                 || client.currentScreen != null
                 || !(client.crosshairTarget instanceof EntityHitResult hit)) {
-            delayCounter = 0;
+            resetTargetState();
             return;
         }
 
@@ -48,14 +57,21 @@ public final class TriggerBotModule extends Module {
                 || target == client.player || !target.isAlive()
                 || !client.player.canSee(target)
                 || (playersOnly && !(target instanceof PlayerEntity))) {
-            delayCounter = 0;
+            resetTargetState();
             return;
         }
 
-        if (delayCounter < hitDelayTicks) {
+        // A newly acquired target gets an immediate first attack.
+        // The configured interval applies only to attacks after that first hit.
+        if (!wasTargeting) {
+            wasTargeting = true;
+            lastAttackNanos = 0L;
+            delayCounter = 0;
+        } else if (delayCounter < hitDelayTicks) {
             delayCounter++;
             return;
         }
+
         if (respectCooldown && client.player.getAttackCooldownProgress(0.5f) < minimumCooldown) return;
 
         long now = System.nanoTime();
