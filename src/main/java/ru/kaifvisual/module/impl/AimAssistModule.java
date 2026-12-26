@@ -9,9 +9,10 @@ import ru.kaifvisual.module.Module;
 public final class AimAssistModule extends Module {
     private double range = 5.0;
     private float maxAngle = 65.0f;
-    private float smoothing = 0.02f;
-    private float maxTurnSpeed = 0.75f;
+    private float smoothing = 6.0f; // response per second
+    private float maxTurnSpeed = 180.0f; // degrees per second
     private PlayerEntity lockedTarget;
+    private long lastFrameNanos;
 
     public AimAssistModule() {
         super("Coldown", "Smooth aim assistance with configurable range and FOV.");
@@ -22,20 +23,33 @@ public final class AimAssistModule extends Module {
     public float getMaxAngle() { return maxAngle; }
     public void setMaxAngle(float value) { maxAngle = MathHelper.clamp(value, 5.0f, 180.0f); }
     public float getSmoothing() { return smoothing; }
-    public void setSmoothing(float value) { smoothing = MathHelper.clamp(value, 0.01f, 0.25f); }
+    public void setSmoothing(float value) { smoothing = MathHelper.clamp(value, 1.0f, 24.0f); }
     public float getMaxTurnSpeed() { return maxTurnSpeed; }
-    public void setMaxTurnSpeed(float value) { maxTurnSpeed = MathHelper.clamp(value, 0.5f, 12.0f); }
+    public void setMaxTurnSpeed(float value) { maxTurnSpeed = MathHelper.clamp(value, 30.0f, 720.0f); }
 
     @Override
-    protected void onDisable() { lockedTarget = null; }
+    protected void onDisable() {
+        lockedTarget = null;
+        lastFrameNanos = 0L;
+    }
 
     @Override
     public void onTick() {
+        // Rotation is updated from the render event, not at the 20 Hz client-tick rate.
+    }
+
+    public void onRenderFrame() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || client.currentScreen != null) {
             lockedTarget = null;
+            lastFrameNanos = 0L;
             return;
         }
+
+        long now = System.nanoTime();
+        float frameSeconds = lastFrameNanos == 0L ? 1.0f / 60.0f
+                : MathHelper.clamp((now - lastFrameNanos) / 1_000_000_000.0f, 0.001f, 0.05f);
+        lastFrameNanos = now;
 
         PlayerEntity target = null;
         if (lockedTarget != null && isValid(client, lockedTarget)
@@ -66,10 +80,12 @@ public final class AimAssistModule extends Module {
         float yawDelta = MathHelper.wrapDegrees(wantedYaw - client.player.getYaw());
         float pitchDelta = wantedPitch - client.player.getPitch();
 
-        // Conservative per-tick cap and easing reduce visible step-like camera movement.
-        float yawStep = MathHelper.clamp(yawDelta * smoothing, -maxTurnSpeed, maxTurnSpeed);
-        float pitchStep = MathHelper.clamp(pitchDelta * smoothing, -maxTurnSpeed * 0.65f,
-                maxTurnSpeed * 0.65f);
+        // Frame-time based exponential easing keeps rotation continuous between client ticks.
+        float response = 1.0f - (float) Math.exp(-smoothing * frameSeconds);
+        float maxFrameTurn = maxTurnSpeed * frameSeconds;
+        float yawStep = MathHelper.clamp(yawDelta * response, -maxFrameTurn, maxFrameTurn);
+        float pitchStep = MathHelper.clamp(pitchDelta * response,
+                -maxFrameTurn * 0.65f, maxFrameTurn * 0.65f);
         client.player.setYaw(client.player.getYaw() + yawStep);
         client.player.setPitch(MathHelper.clamp(client.player.getPitch() + pitchStep, -90.0f, 90.0f));
     }
