@@ -9,8 +9,8 @@ import ru.kaifvisual.module.Module;
 public final class AimAssistModule extends Module {
     private double range = 5.0;
     private float maxAngle = 65.0f;
-    private float smoothing = 0.055f;
-    private float maxTurnSpeed = 3.0f;
+    private float smoothing = 0.02f;
+    private float maxTurnSpeed = 0.75f;
     private PlayerEntity lockedTarget;
 
     public AimAssistModule() {
@@ -66,7 +66,7 @@ public final class AimAssistModule extends Module {
         float yawDelta = MathHelper.wrapDegrees(wantedYaw - client.player.getYaw());
         float pitchDelta = wantedPitch - client.player.getPitch();
 
-        // Exponential easing plus a per-tick angular cap prevents sudden snapping.
+        // Conservative per-tick cap and easing reduce visible step-like camera movement.
         float yawStep = MathHelper.clamp(yawDelta * smoothing, -maxTurnSpeed, maxTurnSpeed);
         float pitchStep = MathHelper.clamp(pitchDelta * smoothing, -maxTurnSpeed * 0.65f,
                 maxTurnSpeed * 0.65f);
