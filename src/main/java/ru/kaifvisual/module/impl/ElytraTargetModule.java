@@ -47,7 +47,7 @@ public final class ElytraTargetModule extends Module {
     public void onRenderFrame() {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || client.world == null || client.currentScreen != null
-                || (onlyWhileFlying && !client.player.isFallFlying())) {
+                || (onlyWhileFlying && !client.player.isGliding())) {
             lockedTarget = null;
             lastFrameNanos = 0L;
             return;
