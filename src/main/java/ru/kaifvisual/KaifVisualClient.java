@@ -18,6 +18,7 @@ import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.AuraModule;
 import ru.kaifvisual.module.impl.HitColorModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
+import ru.kaifvisual.module.impl.ElytraTargetModule;
 import ru.kaifvisual.ui.ClickGuiScreen;
 
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public final class KaifVisualClient implements ClientModInitializer {
     private static KeyBinding toggleAmbient;
     private static KeyBinding toggleHitColor;
     private static KeyBinding toggleColdown;
+    private static KeyBinding toggleElytraTarget;
 
     @Override
     public void onInitializeClient() {
@@ -39,6 +41,7 @@ public final class KaifVisualClient implements ClientModInitializer {
         toggleAmbient = register("key.kaifvisual.toggle_ambient", GLFW.GLFW_KEY_F7);
         toggleHitColor = register("key.kaifvisual.toggle_hitcolor", GLFW.GLFW_KEY_F8);
         toggleColdown = register("key.kaifvisual.toggle_coldown", GLFW.GLFW_KEY_F9);
+        toggleElytraTarget = register("key.kaifvisual.toggle_elytratarget", GLFW.GLFW_KEY_F10);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGui.wasPressed()) {
@@ -48,6 +51,7 @@ public final class KaifVisualClient implements ClientModInitializer {
             handleToggle(toggleAmbient, TriggerBotModule.class);
             handleToggle(toggleHitColor, HitColorModule.class);
             handleToggle(toggleColdown, AimAssistModule.class);
+            handleToggle(toggleElytraTarget, ElytraTargetModule.class);
             ModuleManager.tick();
         });
 
@@ -56,6 +60,8 @@ public final class KaifVisualClient implements ClientModInitializer {
         WorldRenderEvents.START.register(context -> {
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             if (aim != null && aim.isEnabled()) aim.onRenderFrame();
+            ElytraTargetModule elytra = ModuleManager.get(ElytraTargetModule.class);
+            if (elytra != null && elytra.isEnabled()) elytra.onRenderFrame();
         });
     }
 
@@ -104,6 +110,7 @@ public final class KaifVisualClient implements ClientModInitializer {
         if (module instanceof TriggerBotModule) return toggleAmbient;
         if (module instanceof HitColorModule) return toggleHitColor;
         if (module instanceof AimAssistModule) return toggleColdown;
+        if (module instanceof ElytraTargetModule) return toggleElytraTarget;
         return null;
     }
 
