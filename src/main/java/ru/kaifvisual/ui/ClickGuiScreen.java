@@ -10,6 +10,7 @@ import ru.kaifvisual.module.Module;
 import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
+import ru.kaifvisual.module.impl.ElytraTargetModule;
 
 public final class ClickGuiScreen extends Screen {
     private static final int PANEL = 0xEE15171D, HEADER = 0xFF20232C;
@@ -30,7 +31,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private void renderModuleList(DrawContext context) {
-        int x = width / 2 - 135, y = height / 2 - 112, w = 270, h = 224;
+        int x = width / 2 - 135, y = height / 2 - 133, w = 270, h = 266;
         context.fill(x, y, x + w, y + h, PANEL);
         context.fill(x, y, x + w, y + 29, HEADER);
         context.drawText(textRenderer, "KAIFVISUAL", x + 12, y + 10, TEXT, false);
@@ -56,11 +57,11 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private boolean hasSettings(Module module) {
-        return module instanceof AimAssistModule || module instanceof TriggerBotModule;
+        return module instanceof AimAssistModule || module instanceof TriggerBotModule || module instanceof ElytraTargetModule;
     }
 
     private void renderSettings(DrawContext context) {
-        int x = panelX(), y = panelY(), w = 310, h = 270;
+        int x = panelX(), y = panelY(), w = 310, h = 320;
         context.fill(x, y, x + w, y + h, PANEL);
         context.fill(x, y, x + w, y + 30, HEADER);
         context.drawText(textRenderer, settingsModule.name() + " SETTINGS", x + 12, y + 10, TEXT, false);
@@ -76,6 +77,18 @@ public final class ClickGuiScreen extends Screen {
                     String.format(java.util.Locale.ROOT, "%.1f /s", aim.getSmoothing()));
             drawSlider(context, x, y, 3, "Max turn speed", aim.getMaxTurnSpeed(), 30.0, 720.0,
                     String.format(java.util.Locale.ROOT, "%.0f deg/s", aim.getMaxTurnSpeed()));
+        } else if (settingsModule instanceof ElytraTargetModule elytra) {
+            drawToggle(context, x, y, 0, "Only while gliding", elytra.isOnlyWhileFlying());
+            drawSlider(context, x, y, 0, "Target range", elytra.getRange(), 4, 96,
+                    String.format(java.util.Locale.ROOT, "%.0f blocks", elytra.getRange()));
+            drawSlider(context, x, y, 1, "Detection angle", elytra.getMaxAngle(), 5, 180,
+                    String.format(java.util.Locale.ROOT, "%.0f deg", elytra.getMaxAngle()));
+            drawSlider(context, x, y, 2, "Tracking response", elytra.getSmoothing(), 0.5, 18,
+                    String.format(java.util.Locale.ROOT, "%.1f /s", elytra.getSmoothing()));
+            drawSlider(context, x, y, 3, "Max turn speed", elytra.getMaxTurnSpeed(), 15, 720,
+                    String.format(java.util.Locale.ROOT, "%.0f deg/s", elytra.getMaxTurnSpeed()));
+            drawSlider(context, x, y, 4, "Target prediction", elytra.getLead(), 0, 0.8,
+                    String.format(java.util.Locale.ROOT, "%.2f", elytra.getLead()));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             drawToggle(context, x, y, 0, "Players only", trigger.isPlayersOnly());
             drawToggle(context, x, y, 1, "Respect attack cooldown", trigger.isRespectCooldown());
@@ -91,7 +104,8 @@ public final class ClickGuiScreen extends Screen {
 
     private void drawSlider(DrawContext context, int x, int y, int index, String label,
                             double value, double min, double max, String valueText) {
-        int top = y + (settingsModule instanceof TriggerBotModule ? 112 : 43) + index * 39;
+        int base = settingsModule instanceof TriggerBotModule ? 112 : (settingsModule instanceof ElytraTargetModule ? 80 : 43);
+        int top = y + base + index * 39;
         context.drawText(textRenderer, label + ": " + valueText, x + 12, top, TEXT, false);
         int left = x + 12, right = x + 298, barY = top + 17;
         context.fill(left, barY, right, barY + 5, 0xFF414653);
@@ -110,7 +124,7 @@ public final class ClickGuiScreen extends Screen {
     }
 
     private int panelX() { return width / 2 - 155; }
-    private int panelY() { return height / 2 - 135; }
+    private int panelY() { return height / 2 - 160; }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
@@ -145,6 +159,13 @@ public final class ClickGuiScreen extends Screen {
             if (mouseX >= x + 255 && mouseX <= x + 302 && mouseY >= y + 5 && mouseY <= y + 25) {
                 settingsModule = null; draggingSlider = -1; return true;
             }
+            if (settingsModule instanceof ElytraTargetModule elytra) {
+                int top = y + 42;
+                if (mouseX >= x + 12 && mouseX <= x + 298 && mouseY >= top && mouseY <= top + 25) {
+                    elytra.setOnlyWhileFlying(!elytra.isOnlyWhileFlying());
+                    ClientConfig.save(); return true;
+                }
+            }
             if (settingsModule instanceof TriggerBotModule trigger) {
                 for (int i = 0; i < 2; i++) {
                     int top = y + 42 + i * 31;
@@ -155,8 +176,8 @@ public final class ClickGuiScreen extends Screen {
                     }
                 }
             }
-            int count = settingsModule instanceof AimAssistModule ? 4 : 3;
-            int base = settingsModule instanceof TriggerBotModule ? 112 : 43;
+            int count = settingsModule instanceof ElytraTargetModule ? 5 : (settingsModule instanceof AimAssistModule ? 4 : 3);
+            int base = settingsModule instanceof TriggerBotModule ? 112 : (settingsModule instanceof ElytraTargetModule ? 80 : 43);
             for (int i = 0; i < count; i++) {
                 int top = y + base + i * 39;
                 if (mouseX >= x + 12 && mouseX <= x + 298 && mouseY >= top + 13 && mouseY <= top + 28) {
@@ -186,6 +207,12 @@ public final class ClickGuiScreen extends Screen {
             if (draggingSlider == 1) aim.setMaxAngle((float) (5.0 + fraction * 175.0));
             if (draggingSlider == 2) aim.setSmoothing((float) (1.0 + fraction * 23.0));
             if (draggingSlider == 3) aim.setMaxTurnSpeed((float) (30.0 + fraction * 690.0));
+        } else if (settingsModule instanceof ElytraTargetModule elytra) {
+            if (draggingSlider == 0) elytra.setRange(4.0 + fraction * 92.0);
+            if (draggingSlider == 1) elytra.setMaxAngle((float) (5.0 + fraction * 175.0));
+            if (draggingSlider == 2) elytra.setSmoothing((float) (0.5 + fraction * 17.5));
+            if (draggingSlider == 3) elytra.setMaxTurnSpeed((float) (15.0 + fraction * 705.0));
+            if (draggingSlider == 4) elytra.setLead((float) (fraction * 0.8));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             if (draggingSlider == 0) trigger.setAttackIntervalMs((int) Math.round(50 + fraction * 950));
             if (draggingSlider == 1) trigger.setMinimumCooldown((float) (0.1 + fraction * 0.9));
