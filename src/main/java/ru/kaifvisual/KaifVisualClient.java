@@ -58,6 +58,8 @@ public final class KaifVisualClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> renderEnabledModules(drawContext));
 
         WorldRenderEvents.START.register(context -> {
+            AuraModule aura = ModuleManager.get(AuraModule.class);
+            if (aura != null && aura.isEnabled()) aura.onRenderFrame();
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             if (aim != null && aim.isEnabled()) aim.onRenderFrame();
             ElytraTargetModule elytra = ModuleManager.get(ElytraTargetModule.class);
