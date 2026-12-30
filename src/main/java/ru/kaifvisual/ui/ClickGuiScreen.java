@@ -129,7 +129,7 @@ public final class ClickGuiScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 2 && settingsModule == null) {
-            int x = width / 2 - 135, firstY = height / 2 - 112 + 38, row = 0;
+            int x = width / 2 - 135, firstY = height / 2 - 95, row = 0;
             for (Module module : ModuleManager.all()) {
                 int top = firstY + row * 42;
                 if (mouseX >= x + 8 && mouseX <= x + 262 && mouseY >= top && mouseY <= top + 34) {
@@ -142,7 +142,7 @@ public final class ClickGuiScreen extends Screen {
         }
         if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
         if (settingsModule == null) {
-            int x = width / 2 - 135, firstY = height / 2 - 112 + 38, row = 0;
+            int x = width / 2 - 135, firstY = height / 2 - 95, row = 0;
             for (Module module : ModuleManager.all()) {
                 int top = firstY + row * 42;
                 if (mouseX >= x + 8 && mouseX <= x + 222 && mouseY >= top && mouseY <= top + 34) {
@@ -218,7 +218,6 @@ public final class ClickGuiScreen extends Screen {
             if (draggingSlider == 1) trigger.setMinimumCooldown((float) (0.1 + fraction * 0.9));
             if (draggingSlider == 2) trigger.setHitDelayTicks((int) Math.round(fraction * 20));
         }
-        ClientConfig.save();
     }
 
     @Override
@@ -229,7 +228,7 @@ public final class ClickGuiScreen extends Screen {
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        if (button == 0 && draggingSlider >= 0) { draggingSlider = -1; return true; }
+        if (button == 0 && draggingSlider >= 0) { draggingSlider = -1; ClientConfig.save(); return true; }
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
