@@ -15,7 +15,6 @@ import ru.kaifvisual.config.ClientConfig;
 import ru.kaifvisual.module.Module;
 import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.module.impl.AimAssistModule;
-import ru.kaifvisual.module.impl.HitColorModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
 import ru.kaifvisual.ui.ClickGuiScreen;
 
@@ -25,7 +24,6 @@ import java.util.List;
 public final class KaifVisualClient implements ClientModInitializer {
     private static KeyBinding openGui;
     private static KeyBinding toggleAmbient;
-    private static KeyBinding toggleHitColor;
     private static KeyBinding toggleColdown;
 
     @Override
@@ -34,7 +32,6 @@ public final class KaifVisualClient implements ClientModInitializer {
 
         openGui = register("key.kaifvisual.open_gui", GLFW.GLFW_KEY_P);
         toggleAmbient = register("key.kaifvisual.toggle_ambient", GLFW.GLFW_KEY_F7);
-        toggleHitColor = register("key.kaifvisual.toggle_hitcolor", GLFW.GLFW_KEY_F8);
         toggleColdown = register("key.kaifvisual.toggle_coldown", GLFW.GLFW_KEY_F9);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -42,7 +39,6 @@ public final class KaifVisualClient implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new ClickGuiScreen());
             }
             handleToggle(toggleAmbient, TriggerBotModule.class);
-            handleToggle(toggleHitColor, HitColorModule.class);
             handleToggle(toggleColdown, AimAssistModule.class);
             ModuleManager.tick();
         });
@@ -97,7 +93,6 @@ public final class KaifVisualClient implements ClientModInitializer {
 
     private static KeyBinding bindingFor(Module module) {
         if (module instanceof TriggerBotModule) return toggleAmbient;
-        if (module instanceof HitColorModule) return toggleHitColor;
         if (module instanceof AimAssistModule) return toggleColdown;
         return null;
     }
