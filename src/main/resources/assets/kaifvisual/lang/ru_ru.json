@@ -1,6 +1,5 @@
 {
   "key.kaifvisual.open_gui": "Открыть меню",
   "key.kaifvisual.toggle_ambient": "Вкл/выкл TriggerBot",
-  "key.kaifvisual.toggle_hitcolor": "Вкл/выкл HitBoxes",
   "key.kaifvisual.toggle_coldown": "Вкл/выкл AimAssist"
 }
