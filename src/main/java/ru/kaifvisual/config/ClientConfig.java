@@ -11,9 +11,7 @@ import net.minecraft.client.MinecraftClient;
 import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
-import ru.kaifvisual.module.impl.AuraModule;
 import ru.kaifvisual.module.impl.HitColorModule;
-import ru.kaifvisual.module.impl.ElytraTargetModule;
 
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -30,27 +28,17 @@ public final class ClientConfig {
             JsonObject root = JsonParser.parseString(Files.readString(path)).getAsJsonObject();
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             TriggerBotModule trigger = ModuleManager.get(TriggerBotModule.class);
-            ElytraTargetModule elytra = ModuleManager.get(ElytraTargetModule.class);
-            loadEnabled(root, "hud", AuraModule.class);
             loadEnabled(root, "ambient", TriggerBotModule.class);
             loadEnabled(root, "hitColor", HitColorModule.class);
             loadEnabled(root, "coldown", AimAssistModule.class);
-            loadEnabled(root, "elytraTarget", ElytraTargetModule.class);
+            HitColorModule hitBoxes = ModuleManager.get(HitColorModule.class);
+            if (hitBoxes != null && root.has("hitBoxesExpansion")) hitBoxes.setExpansion(root.get("hitBoxesExpansion").getAsFloat());
             if (aim != null && root.has("aimAssist")) {
                 JsonObject a = root.getAsJsonObject("aimAssist");
                 if (a.has("range")) aim.setRange(a.get("range").getAsDouble());
                 if (a.has("maxAngle")) aim.setMaxAngle(a.get("maxAngle").getAsFloat());
                 if (a.has("smoothing")) aim.setSmoothing(a.get("smoothing").getAsFloat());
                 if (a.has("maxTurnSpeed")) aim.setMaxTurnSpeed(a.get("maxTurnSpeed").getAsFloat());
-            }
-            if (elytra != null && root.has("elytraTargetSettings")) {
-                JsonObject e = root.getAsJsonObject("elytraTargetSettings");
-                if (e.has("range")) elytra.setRange(e.get("range").getAsDouble());
-                if (e.has("maxAngle")) elytra.setMaxAngle(e.get("maxAngle").getAsFloat());
-                if (e.has("smoothing")) elytra.setSmoothing(e.get("smoothing").getAsFloat());
-                if (e.has("maxTurnSpeed")) elytra.setMaxTurnSpeed(e.get("maxTurnSpeed").getAsFloat());
-                if (e.has("lead")) elytra.setLead(e.get("lead").getAsFloat());
-                if (e.has("onlyWhileFlying")) elytra.setOnlyWhileFlying(e.get("onlyWhileFlying").getAsBoolean());
             }
             if (trigger != null && root.has("triggerBot")) {
                 JsonObject t = root.getAsJsonObject("triggerBot");
@@ -79,23 +67,12 @@ public final class ClientConfig {
         AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
         TriggerBotModule trigger = ModuleManager.get(TriggerBotModule.class);
         if (aim == null || trigger == null) return;
-        ElytraTargetModule elytra = ModuleManager.get(ElytraTargetModule.class);
         JsonObject root = new JsonObject();
-        saveEnabled(root, "hud", AuraModule.class);
         saveEnabled(root, "ambient", TriggerBotModule.class);
         saveEnabled(root, "hitColor", HitColorModule.class);
         saveEnabled(root, "coldown", AimAssistModule.class);
-        saveEnabled(root, "elytraTarget", ElytraTargetModule.class);
-        if (elytra != null) {
-            JsonObject e = new JsonObject();
-            e.addProperty("range", elytra.getRange());
-            e.addProperty("maxAngle", elytra.getMaxAngle());
-            e.addProperty("smoothing", elytra.getSmoothing());
-            e.addProperty("maxTurnSpeed", elytra.getMaxTurnSpeed());
-            e.addProperty("lead", elytra.getLead());
-            e.addProperty("onlyWhileFlying", elytra.isOnlyWhileFlying());
-            root.add("elytraTargetSettings", e);
-        }
+        HitColorModule hitBoxes = ModuleManager.get(HitColorModule.class);
+        if (hitBoxes != null) root.addProperty("hitBoxesExpansion", hitBoxes.expansion());
         JsonObject a = new JsonObject();
         a.addProperty("range", aim.getRange());
         a.addProperty("maxAngle", aim.getMaxAngle());
