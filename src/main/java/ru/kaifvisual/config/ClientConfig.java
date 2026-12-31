@@ -11,7 +11,6 @@ import net.minecraft.client.MinecraftClient;
 import ru.kaifvisual.module.ModuleManager;
 import ru.kaifvisual.module.impl.AimAssistModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
-import ru.kaifvisual.module.impl.HitColorModule;
 
 public final class ClientConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -29,10 +28,7 @@ public final class ClientConfig {
             AimAssistModule aim = ModuleManager.get(AimAssistModule.class);
             TriggerBotModule trigger = ModuleManager.get(TriggerBotModule.class);
             loadEnabled(root, "ambient", TriggerBotModule.class);
-            loadEnabled(root, "hitColor", HitColorModule.class);
             loadEnabled(root, "coldown", AimAssistModule.class);
-            HitColorModule hitBoxes = ModuleManager.get(HitColorModule.class);
-            if (hitBoxes != null && root.has("hitBoxesExpansion")) hitBoxes.setExpansion(root.get("hitBoxesExpansion").getAsFloat());
             if (aim != null && root.has("aimAssist")) {
                 JsonObject a = root.getAsJsonObject("aimAssist");
                 if (a.has("range")) aim.setRange(a.get("range").getAsDouble());
@@ -69,10 +65,7 @@ public final class ClientConfig {
         if (aim == null || trigger == null) return;
         JsonObject root = new JsonObject();
         saveEnabled(root, "ambient", TriggerBotModule.class);
-        saveEnabled(root, "hitColor", HitColorModule.class);
         saveEnabled(root, "coldown", AimAssistModule.class);
-        HitColorModule hitBoxes = ModuleManager.get(HitColorModule.class);
-        if (hitBoxes != null) root.addProperty("hitBoxesExpansion", hitBoxes.expansion());
         JsonObject a = new JsonObject();
         a.addProperty("range", aim.getRange());
         a.addProperty("maxAngle", aim.getMaxAngle());
