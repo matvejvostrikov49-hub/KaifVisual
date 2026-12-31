@@ -1,9 +1,6 @@
 {
-  "category.kaifvisual": "KaifVisual",
-  "key.kaifvisual.open_gui": "Открыть меню KaifVisual",
-  "key.kaifvisual.toggle_hud": "Вкл/выкл Hud (Aura)",
-  "key.kaifvisual.toggle_ambient": "Вкл/выкл Ambient (Trigger Bot)",
-  "key.kaifvisual.toggle_hitcolor": "Вкл/выкл HitColor",
-  "key.kaifvisual.toggle_coldown": "Вкл/выкл Coldown (Aim Assist)",
-  "key.kaifvisual.toggle_elytratarget": "Вкл/выкл ElytraTarget"
+  "key.kaifvisual.open_gui": "Открыть меню",
+  "key.kaifvisual.toggle_ambient": "Вкл/выкл TriggerBot",
+  "key.kaifvisual.toggle_hitcolor": "Вкл/выкл HitBoxes",
+  "key.kaifvisual.toggle_coldown": "Вкл/выкл AimAssist"
 }
