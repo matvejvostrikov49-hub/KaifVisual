@@ -1,6 +1,5 @@
 {
   "key.kaifvisual.open_gui": "Open client menu",
   "key.kaifvisual.toggle_ambient": "Toggle TriggerBot",
-  "key.kaifvisual.toggle_hitcolor": "Toggle HitBoxes",
   "key.kaifvisual.toggle_coldown": "Toggle AimAssist"
 }
