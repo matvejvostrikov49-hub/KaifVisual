@@ -44,19 +44,11 @@ public final class ClickGuiScreen extends Screen {
             String keyLabel = waitingForKey == module ? "PRESS KEY..." : KaifVisualClient.boundKeyName(module);
             context.drawText(textRenderer, keyLabel, x + w - 126, rowY + 12,
                     waitingForKey == module ? 0xFFFFD479 : MUTED, false);
-            if (hasSettings(module)) {
-                context.fill(x + w - 48, rowY + 5, x + w - 12, rowY + 29, HEADER);
-                context.drawText(textRenderer, "SET", x + w - 43, rowY + 13, TEXT, false);
-            }
             rowY += 42;
         }
-        String hint = waitingForKey == null ? "LMB: toggle | SET: settings | MMB: bind key"
+        String hint = waitingForKey == null ? "LMB: toggle | MMB: bind key"
                 : "Press a key to bind | ESC: cancel";
         context.drawText(textRenderer, hint, x + 12, y + h - 16, MUTED, false);
-    }
-
-    private boolean hasSettings(Module module) {
-        return module instanceof AimAssistModule || module instanceof TriggerBotModule || module instanceof ru.kaifvisual.module.impl.HitColorModule;
     }
 
     private void renderSettings(DrawContext context) {
@@ -76,10 +68,6 @@ public final class ClickGuiScreen extends Screen {
                     String.format(java.util.Locale.ROOT, "%.1f /s", aim.getSmoothing()));
             drawSlider(context, x, y, 3, "Max turn speed", aim.getMaxTurnSpeed(), 30.0, 720.0,
                     String.format(java.util.Locale.ROOT, "%.0f deg/s", aim.getMaxTurnSpeed()));
-
-        } else if (settingsModule instanceof ru.kaifvisual.module.impl.HitColorModule hitBoxes) {
-            drawSlider(context, x, y, 0, "Hitbox expansion", hitBoxes.expansion(), 0.0, 0.60,
-                    String.format(java.util.Locale.ROOT, "%.2f", hitBoxes.expansion()));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             drawToggle(context, x, y, 0, "Players only", trigger.isPlayersOnly());
             drawToggle(context, x, y, 1, "Respect attack cooldown", trigger.isRespectCooldown());
@@ -136,12 +124,8 @@ public final class ClickGuiScreen extends Screen {
             int x = width / 2 - 135, firstY = height / 2 - 95, row = 0;
             for (Module module : ModuleManager.all()) {
                 int top = firstY + row * 42;
-                if (mouseX >= x + 8 && mouseX <= x + 222 && mouseY >= top && mouseY <= top + 34) {
+                if (mouseX >= x + 8 && mouseX <= x + 262 && mouseY >= top && mouseY <= top + 34) {
                     module.setEnabled(!module.isEnabled()); ClientConfig.save(); return true;
-                }
-                if (hasSettings(module) && mouseX >= x + 222 && mouseX <= x + 262
-                        && mouseY >= top && mouseY <= top + 34) {
-                    settingsModule = module; return true;
                 }
                 row++;
             }
@@ -160,7 +144,7 @@ public final class ClickGuiScreen extends Screen {
                     }
                 }
             }
-            int count = settingsModule instanceof AimAssistModule ? 4 : (settingsModule instanceof ru.kaifvisual.module.impl.HitColorModule ? 1 : 3);
+            int count = settingsModule instanceof AimAssistModule ? 4 : 3;
             int base = settingsModule instanceof TriggerBotModule ? 112 : 43;
             for (int i = 0; i < count; i++) {
                 int top = y + base + i * 39;
@@ -191,8 +175,6 @@ public final class ClickGuiScreen extends Screen {
             if (draggingSlider == 1) aim.setMaxAngle((float) (5.0 + fraction * 175.0));
             if (draggingSlider == 2) aim.setSmoothing((float) (1.0 + fraction * 23.0));
             if (draggingSlider == 3) aim.setMaxTurnSpeed((float) (30.0 + fraction * 690.0));
-        } else if (settingsModule instanceof ru.kaifvisual.module.impl.HitColorModule hitBoxes) {
-            if (draggingSlider == 0) hitBoxes.setExpansion((float) (fraction * 0.60));
         } else if (settingsModule instanceof TriggerBotModule trigger) {
             if (draggingSlider == 0) trigger.setAttackIntervalMs((int) Math.round(50 + fraction * 950));
             if (draggingSlider == 1) trigger.setMinimumCooldown((float) (0.1 + fraction * 0.9));
