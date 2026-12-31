@@ -1,9 +1,6 @@
 {
-  "category.kaifvisual": "KaifVisual",
-  "key.kaifvisual.open_gui": "Open KaifVisual menu",
-  "key.kaifvisual.toggle_hud": "Toggle Hud (Aura)",
-  "key.kaifvisual.toggle_ambient": "Toggle Ambient (Trigger Bot)",
-  "key.kaifvisual.toggle_hitcolor": "Toggle HitColor",
-  "key.kaifvisual.toggle_coldown": "Toggle Coldown (Aim Assist)",
-  "key.kaifvisual.toggle_elytratarget": "Toggle ElytraTarget"
+  "key.kaifvisual.open_gui": "Open client menu",
+  "key.kaifvisual.toggle_ambient": "Toggle TriggerBot",
+  "key.kaifvisual.toggle_hitcolor": "Toggle HitBoxes",
+  "key.kaifvisual.toggle_coldown": "Toggle AimAssist"
 }
