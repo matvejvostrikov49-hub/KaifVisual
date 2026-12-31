@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import ru.kaifvisual.config.ClientConfig;
 import ru.kaifvisual.module.impl.AimAssistModule;
-import ru.kaifvisual.module.impl.HitColorModule;
 import ru.kaifvisual.module.impl.TriggerBotModule;
 
 public final class ModuleManager {
@@ -16,7 +15,6 @@ public final class ModuleManager {
         if (!MODULES.isEmpty()) return;
         MODULES.add(new AimAssistModule());
         MODULES.add(new TriggerBotModule());
-        MODULES.add(new HitColorModule());
         ClientConfig.load();
     }
 
