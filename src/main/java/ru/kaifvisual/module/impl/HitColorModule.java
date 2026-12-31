@@ -1,15 +1,17 @@
 package ru.kaifvisual.module.impl;
 
+import net.minecraft.util.math.MathHelper;
 import ru.kaifvisual.module.Module;
 
 public final class HitColorModule extends Module {
-    private static final double EXPANSION = 0.30;
+    private float expansion = 0.30f;
 
     public HitColorModule() {
-        super("HitColor", "Expands player hitboxes on this client for easier targeting.");
+        super("HitBoxes", "Client-side player targeting margin adjustment.");
     }
 
-    public double expansion() {
-        return EXPANSION;
+    public float expansion() { return expansion; }
+    public void setExpansion(float value) {
+        expansion = MathHelper.clamp(value, 0.0f, 0.60f);
     }
 }
