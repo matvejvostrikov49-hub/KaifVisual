@@ -1,19 +1,28 @@
 # KaifVisual
 
-A Fabric client project for Minecraft 1.21.4 (Java 21).
+Fabric client mod for Minecraft 1.21.4, Java 21.
 
-## Status
+## Modules
 
-This repository starts the KaifVisual project structure and automated build. The current modules are a foundation and UI scaffolding; Rockstar combat modules still require their supporting framework to be integrated and tested before they can be considered functional.
+- AimAssist
+- TriggerBot
+- HitBoxes (client-side targeting margin adjustment)
 
-## Build
-
-GitHub Actions builds the project with Gradle and Java 21. Open the **Actions** tab, select the latest workflow run, and download the `KaifVisual-1.21.4` artifact when the build succeeds.
+Aura and ElytraTarget are not included.
 
 ## Controls
 
-- Press **P** in-game to open the KaifVisual ClickGUI.
+- **P** — open the client menu
+- **F7** — toggle TriggerBot
+- **F8** — toggle HitBoxes
+- **F9** — toggle AimAssist
 
-## Scope
+Keybinds can be reassigned from the in-game menu. They are grouped under Minecraft's **Miscellaneous** category.
+
+## Build
+
+GitHub Actions builds the project with Gradle and Java 21. Download the `KaifVisual-1.21.4` artifact from the latest successful run.
+
+HitBoxes adjusts client-side targeting only. The server remains authoritative and may use different hitbox checks.
 
 No anti-cheat bypass, stealth, anti-detection, or evasion features are included.
