@@ -2,7 +2,7 @@
   "required": true,
   "package": "ru.kaifvisual.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["EntityHitboxMixin"],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
